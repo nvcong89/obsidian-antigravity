@@ -207,16 +207,18 @@ describe('AgyHubManager', () => {
 
       await hubManager.startHub('/bin/agy', '/test/vault', 42500, 'test-profile', 'omarchy-vault');
 
-      expect(spawnSpy).toHaveBeenCalledWith(
-        '/bin/agy',
-        expect.arrayContaining(['--agent=omarchy-vault', '--hub-port=42500', '--add-dir=/test/vault']),
-        expect.any(Object),
+      const spawnArgs = spawnSpy.mock.calls[0][1];
+      expect(spawnArgs).toEqual(
+        expect.arrayContaining(['--hub', '--hub-port=42500', '--app_data_dir=test-profile', '--add-dir=/test/vault']),
       );
+      expect(spawnArgs.some((arg: string) => arg.startsWith('--agent='))).toBe(false);
+      expect(spawnArgs.some((arg: string) => arg.startsWith('--project='))).toBe(false);
+      expect(hubManager.getDefaultAgent()).toBe('omarchy-vault');
 
       spawnSpy.mockRestore();
     });
 
-    it('passes --dangerously-skip-permissions when dangerouslySkipPermissions is true', async () => {
+    it('omits --dangerously-skip-permissions from agy --hub args even when enabled (agy v1.6+ rejects it)', async () => {
       const childProcess = require('child_process');
       const spawnSpy = jest.spyOn(childProcess, 'spawn').mockImplementation(() => {
         const fakeChild = {
@@ -229,11 +231,12 @@ describe('AgyHubManager', () => {
 
       await hubManager.startHub('/bin/agy', '/test/vault', 42500, 'test-profile', undefined, true);
 
-      expect(spawnSpy).toHaveBeenCalledWith(
-        '/bin/agy',
-        expect.arrayContaining(['--dangerously-skip-permissions', '--hub-port=42500', '--add-dir=/test/vault']),
-        expect.any(Object),
+      const spawnArgs = spawnSpy.mock.calls[0][1];
+      expect(spawnArgs).toEqual(
+        expect.arrayContaining(['--hub', '--hub-port=42500', '--app_data_dir=test-profile', '--add-dir=/test/vault']),
       );
+      expect(spawnArgs).not.toContain('--dangerously-skip-permissions');
+      expect(spawnArgs.some((arg: string) => arg.startsWith('--project='))).toBe(false);
       expect(hubManager.getDangerouslySkipPermissions()).toBe(true);
 
       spawnSpy.mockRestore();

@@ -193,24 +193,18 @@ export class AgyHubManager {
         new Notice(t('errors.notAuthenticated'));
       }
 
-      // Note: agy v1.6+ rejects `--project` combined with `--hub` ("--project
-      // cannot be used with --hub"). The Hub SPA still binds to the vault via
-      // `--add-dir`, `ensureVaultProject`, `default_project_id.txt`, and the
-      // `?section=<projectId>` URL parameter.
+      // Note: agy v1.6+ rejects session-scoped flags (`--project`, `--agent`,
+      // `--dangerously-skip-permissions`, `--mode`) when combined with `--hub`.
+      // The Hub daemon only accepts `--hub`, `--hub-port`, `--app_data_dir`,
+      // and `--add-dir`; the Hub SPA binds to the vault via `ensureVaultProject`,
+      // `default_project_id.txt`, and `?section=<projectId>`, and manages agent
+      // & tool permissions inside the web UI.
       const args = [
         '--hub',
         `--hub-port=${port}`,
         `--app_data_dir=${safeProfile}`,
         `--add-dir=${vaultPath}`,
       ];
-
-      if (dangerouslySkipPermissions) {
-        args.push('--dangerously-skip-permissions');
-      }
-
-      if (safeAgent) {
-        args.push(`--agent=${safeAgent}`);
-      }
 
       const proxyEnv = AgyProcess.formatProxyEnv(safeProxyUrl);
       const env: Record<string, string> = {
