@@ -126,6 +126,16 @@ describe('AgyProfile', () => {
 
       expect(ensureProfileAuth('antigravity-cli', tmpDir)).toBe(true);
     });
+
+    it('treats existing Windows/macOS profiles without plaintext token files as initialized via OS keyring', () => {
+      const cliDir = path.join(tmpDir, '.gemini', 'antigravity-cli');
+      fs.mkdirSync(cliDir, { recursive: true });
+      fs.writeFileSync(path.join(cliDir, 'installation_id'), '00000000-0000-0000-0000-000000000000');
+
+      expect(ensureProfileInitialized('antigravity-obsidian', undefined, tmpDir, 'win32')).toBe(true);
+      expect(ensureProfileInitialized('antigravity-obsidian', undefined, tmpDir, 'darwin')).toBe(true);
+      expect(ensureProfileInitialized('antigravity-obsidian', undefined, tmpDir, 'linux')).toBe(false);
+    });
   });
 
   describe('ensureProfileOnboarding', () => {

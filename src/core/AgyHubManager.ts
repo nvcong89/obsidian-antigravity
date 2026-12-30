@@ -193,11 +193,14 @@ export class AgyHubManager {
         new Notice(t('errors.notAuthenticated'));
       }
 
+      // Note: agy v1.6+ rejects `--project` combined with `--hub` ("--project
+      // cannot be used with --hub"). The Hub SPA still binds to the vault via
+      // `--add-dir`, `ensureVaultProject`, `default_project_id.txt`, and the
+      // `?section=<projectId>` URL parameter.
       const args = [
         '--hub',
         `--hub-port=${port}`,
         `--app_data_dir=${safeProfile}`,
-        `--project=${projectId}`,
         `--add-dir=${vaultPath}`,
       ];
 

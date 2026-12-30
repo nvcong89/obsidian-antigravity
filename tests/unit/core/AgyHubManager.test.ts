@@ -254,6 +254,7 @@ describe('AgyHubManager', () => {
 
       const spawnArgs = spawnSpy.mock.calls[0][1];
       expect(spawnArgs).not.toContain('--dangerously-skip-permissions');
+      expect(spawnArgs.some((arg: string) => arg.startsWith('--project='))).toBe(false);
       expect(hubManager.getDangerouslySkipPermissions()).toBe(false);
 
       spawnSpy.mockRestore();

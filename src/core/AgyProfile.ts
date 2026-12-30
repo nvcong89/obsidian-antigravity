@@ -261,16 +261,46 @@ export function ensureProfileSettings(
   }
 }
 
+function hasOsKeyringAntigravityProfile(
+  safeProfile: string,
+  homeDir: string,
+  platform: NodeJS.Platform = process.platform,
+): boolean {
+  if (platform !== 'win32' && platform !== 'darwin') {
+    return false;
+  }
+
+  const candidateProfiles = new Set([
+    safeProfile,
+    'antigravity-cli',
+    'antigravity',
+    'antigravity-ide',
+  ]);
+
+  for (const dirName of candidateProfiles) {
+    const profileDir = path.join(homeDir, '.gemini', dirName);
+    if (
+      fs.existsSync(path.join(profileDir, 'installation_id')) ||
+      fs.existsSync(path.join(profileDir, 'conversation_summaries.db'))
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 export function ensureProfileInitialized(
   profile: string,
   vaultPath?: string,
   homeDir: string = os.homedir(),
+  platform: NodeJS.Platform = process.platform,
 ): boolean {
   const safeProfile = sanitizeProfile(profile);
   const auth = ensureProfileAuth(safeProfile, homeDir);
   ensureProfileOnboarding(safeProfile, homeDir);
   ensureProfileSettings(safeProfile, vaultPath, homeDir);
-  return auth;
+  return auth || hasOsKeyringAntigravityProfile(safeProfile, homeDir, platform);
 }
 
 export interface HubInstanceMetadata {
