@@ -27,7 +27,7 @@
 
 ### 手动安装
 
-1. 从 [最新 Release](https://github.com/kyc/obsidian-antigravity/releases) 下载 `main.js`、`manifest.json` 和 `styles.css`。
+1. 从 [最新 Release](https://github.com/nvcong89/obsidian-antigravity/releases) 下载 `main.js`、`manifest.json` 和 `styles.css`。
 2. 创建目录 `<你的库>/.obsidian/plugins/antigravity/`。
 3. 将三个文件放入该目录。
 4. 在 Obsidian 中，于 **设置 → 第三方插件** 里启用本插件。
@@ -35,7 +35,7 @@
 ### 从源码构建
 
 ```bash
-git clone https://github.com/kyc/obsidian-antigravity.git
+git clone https://github.com/nvcong89/obsidian-antigravity.git
 cd obsidian-antigravity
 npm install
 npm run build
@@ -124,9 +124,11 @@ npm run build
 
 ```bash
 npm run dev          # 监听模式，自动重新构建
-npm run build        # 生产构建输出 main.js 并同步至库
+npm run build        # 生产构建输出 main.js 并同步至 OBSIDIAN_PLUGIN_PATH
+npm run sync:vaults  # 一键同步至本机所有已注册的 Obsidian 库
+npm run build:sync   # 生产构建并同步至本机所有 Obsidian 库
 npm run typecheck    # 检查 TypeScript 类型
-npm test             # 运行 Jest 单元测试（10 个套件，141 个测试）
+npm test             # 运行 Jest 单元测试
 npm run lint         # 使用 eslint-plugin-obsidianmd 检查源码
 ```
 
@@ -146,13 +148,10 @@ npm run typecheck && npm test && npm run build && npm run lint
 
 ---
 
-## 贡献者
+## 维护者与致谢
 
-感谢所有为 Obsidian Antigravity 做出贡献的开发者：
-
-- [kyc](https://github.com/kyc)
-- [Mason Blaschak](https://github.com/profblackjack) ([@profblackjack](https://github.com/profblackjack))
-- [Sunny Lin](https://github.com/SunnyYYLin) ([@SunnyYYLin](https://github.com/SunnyYYLin))
+- 当前由 [Cong (nvcong89)](https://github.com/nvcong89) 独立维护。
+- 项目最初基于 [kyc/obsidian-antigravity](https://github.com/kyc/obsidian-antigravity)（MIT 许可证）演进而来，感谢原作者 [kyc](https://github.com/kyc) 以及早期贡献者 [Mason Blaschak](https://github.com/profblackjack)（[@profblackjack](https://github.com/profblackjack)）与 [Sunny Lin](https://github.com/SunnyYYLin)（[@SunnyYYLin](https://github.com/SunnyYYLin)）。
 
 ---
 

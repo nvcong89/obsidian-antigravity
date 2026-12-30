@@ -1,11 +1,13 @@
 {
   "name": "obsidian-antigravity",
-  "version": "1.0.17",
+  "version": "1.1.0",
   "description": "Obsidian plugin for autonomous vault management and intelligence powered by Google Antigravity (agy)",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "node esbuild.config.mjs production",
+    "sync:vaults": "node scripts/sync-vaults.mjs --all-vaults",
+    "build:sync": "npm run build && npm run sync:vaults",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src/",
     "test": "jest"
@@ -18,9 +20,9 @@
     "vault-management",
     "agent"
   ],
-  "author": "kyc",
+  "author": "Cong (nvcong89)",
   "license": "MIT",
-  "repository": "kyc/obsidian-antigravity",
+  "repository": "nvcong89/obsidian-antigravity",
   "devDependencies": {
     "@types/jest": "^30.0.0",
     "@types/node": "^25.5.2",

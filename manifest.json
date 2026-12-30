@@ -1,10 +1,10 @@
 {
   "id": "antigravity",
   "name": "Antigravity",
-  "version": "1.0.17",
+  "version": "1.1.0",
   "minAppVersion": "1.13.0",
   "description": "Autonomous vault management, knowledge organization, and agentic intelligence powered by Google Antigravity (agy).",
-  "author": "kyc",
-  "authorUrl": "https://github.com/kyc",
+  "author": "Cong (nvcong89)",
+  "authorUrl": "https://github.com/nvcong89",
   "isDesktopOnly": true
 }

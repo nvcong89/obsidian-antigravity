@@ -6,7 +6,7 @@ Thank you for your interest in contributing to Obsidian Antigravity! We welcome 
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/kyc/obsidian-antigravity.git
+   git clone https://github.com/nvcong89/obsidian-antigravity.git
    cd obsidian-antigravity
    ```
 

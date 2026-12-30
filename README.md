@@ -27,7 +27,7 @@ If it does not appear there yet, use a manual install instead.
 
 ### Manual install
 
-1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/kyc/obsidian-antigravity/releases).
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/nvcong89/obsidian-antigravity/releases).
 2. Create the folder `<your-vault>/.obsidian/plugins/antigravity/`.
 3. Place the three files inside it.
 4. In Obsidian, enable the plugin under **Settings → Community plugins**.
@@ -35,7 +35,7 @@ If it does not appear there yet, use a manual install instead.
 ### From source
 
 ```bash
-git clone https://github.com/kyc/obsidian-antigravity.git
+git clone https://github.com/nvcong89/obsidian-antigravity.git
 cd obsidian-antigravity
 npm install
 npm run build
@@ -124,9 +124,11 @@ Reasoning intensity is part of the model ID itself. `agy` rejects a `--model` ca
 
 ```bash
 npm run dev          # Watch mode with automatic rebuild
-npm run build        # Production bundle to main.js and sync to vault
+npm run build        # Production bundle to main.js and sync to OBSIDIAN_PLUGIN_PATH
+npm run sync:vaults  # Sync built files to all registered local Obsidian vaults
+npm run build:sync   # Build production bundle and sync to all local Obsidian vaults
 npm run typecheck    # Verify TypeScript types
-npm test             # Run the Jest unit test suite (10 suites, 141 tests)
+npm test             # Run the Jest unit test suite
 npm run lint         # Lint source files with eslint-plugin-obsidianmd
 ```
 
@@ -146,13 +148,10 @@ Additional documentation:
 
 ---
 
-## Contributors
+## Maintainer & Acknowledgments
 
-Thanks to everyone who has contributed to Obsidian Antigravity:
-
-- [kyc](https://github.com/kyc)
-- [Mason Blaschak](https://github.com/profblackjack) ([@profblackjack](https://github.com/profblackjack))
-- [Sunny Lin](https://github.com/SunnyYYLin) ([@SunnyYYLin](https://github.com/SunnyYYLin))
+- Maintained by [Cong (nvcong89)](https://github.com/nvcong89).
+- Originally based on [kyc/obsidian-antigravity](https://github.com/kyc/obsidian-antigravity) (MIT License), with prior contributions from [kyc](https://github.com/kyc), [Mason Blaschak](https://github.com/profblackjack) ([@profblackjack](https://github.com/profblackjack)), and [Sunny Lin](https://github.com/SunnyYYLin) ([@SunnyYYLin](https://github.com/SunnyYYLin)).
 
 ---
 
