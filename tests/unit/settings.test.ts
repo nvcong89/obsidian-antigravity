@@ -89,14 +89,14 @@ describe('validateSettings', () => {
 
   it('preserves valid custom fields while falling back on invalid fields', () => {
     const raw = {
-      model: 'claude-sonnet-4-6',
+      model: 'claude-sonnet-5-5-high',
       hubPort: 'not-a-number',
       cliPath: '  /usr/local/bin/agy  ',
       customRulesPath: 'rules/AGENTS.md',
     };
 
     const validated = validateSettings(raw);
-    expect(validated.model).toBe('claude-sonnet-4-6');
+    expect(validated.model).toBe('claude-sonnet-5-5-high');
     expect(validated.hubPort).toBe(0);
     expect(validated.cliPath).toBe('/usr/local/bin/agy');
     expect(validated.customRulesPath).toBe('rules/AGENTS.md');
@@ -104,11 +104,21 @@ describe('validateSettings', () => {
   });
 
   it('migrates legacy sunsetted models to default model', () => {
+    expect(validateSettings({ model: 'gemini-3.8-flash-high' }).model).toBe(DEFAULT_SETTINGS.model);
+    expect(validateSettings({ model: 'gemini-3.8-flash-medium' }).model).toBe(DEFAULT_SETTINGS.model);
+    expect(validateSettings({ model: 'gemini-3.8-flash-low' }).model).toBe(DEFAULT_SETTINGS.model);
     expect(validateSettings({ model: 'gemini-3.7-flash-high' }).model).toBe(DEFAULT_SETTINGS.model);
     expect(validateSettings({ model: 'gemini-3.6-flash-medium' }).model).toBe(DEFAULT_SETTINGS.model);
     expect(validateSettings({ model: 'gemini-3.1-pro-high' }).model).toBe(DEFAULT_SETTINGS.model);
-    expect(validateSettings({ model: 'gemini-3.8-flash-high' }).model).toBe('gemini-3.8-flash-high');
-    expect(validateSettings({ model: 'claude-sonnet-4-6' }).model).toBe('claude-sonnet-4-6');
+    expect(validateSettings({ model: 'claude-sonnet-4-6' }).model).toBe(DEFAULT_SETTINGS.model);
+    expect(validateSettings({ model: 'claude-opus-4-6-thinking' }).model).toBe(DEFAULT_SETTINGS.model);
+    expect(validateSettings({ model: 'gpt-oss-120b-medium' }).model).toBe(DEFAULT_SETTINGS.model);
+
+    expect(validateSettings({ model: 'gemini-4-neon-high' }).model).toBe('gemini-4-neon-high');
+    expect(validateSettings({ model: 'gemini-4-neon-xhigh' }).model).toBe('gemini-4-neon-xhigh');
+    expect(validateSettings({ model: 'gemini-pro-orchestrator-neon' }).model).toBe('gemini-pro-orchestrator-neon');
+    expect(validateSettings({ model: 'claude-sonnet-5-5-high' }).model).toBe('claude-sonnet-5-5-high');
+    expect(validateSettings({ model: 'custom-future-model-high' }).model).toBe('custom-future-model-high');
   });
 });
 
@@ -149,8 +159,8 @@ describe('AntigravitySettingTab', () => {
   });
 
   it('mutates settings and delegates to plugin.saveSettings via setControlValue', async () => {
-    await tab.setControlValue('model', 'claude-sonnet-4-6');
-    expect(mockPlugin.settings.model).toBe('claude-sonnet-4-6');
+    await tab.setControlValue('model', 'claude-sonnet-5-5-high');
+    expect(mockPlugin.settings.model).toBe('claude-sonnet-5-5-high');
     expect(mockPlugin.saveSettings).toHaveBeenCalledTimes(1);
   });
 
@@ -240,6 +250,78 @@ describe('AntigravitySettingTab', () => {
     const hubGroup = defs.find((d: any) => d.type === 'group' && Array.isArray(d.items)) as any;
     const linkToggle = hubGroup?.items?.find((item: any) => item.control?.key === 'openFileLinksInObsidian');
     expect(linkToggle?.control?.type).toBe('toggle');
+  });
+
+  it('exposes the updated 23 fallback models and preserves custom saved model IDs in dropdown options', () => {
+    const defs = tab.getSettingDefinitions();
+    const modelDef = defs.find((d: any) => d.control?.key === 'model') as any;
+    const optionKeys = Object.keys(modelDef.control.options);
+
+    expect(optionKeys).toHaveLength(23);
+    expect(optionKeys).toContain('gemini-4-neon-high');
+    expect(optionKeys).toContain('gemini-4-carbon-high');
+    expect(optionKeys).toContain('gemini-helium-xhigh');
+    expect(optionKeys).toContain('gemini-4-hydrogen-high');
+    expect(optionKeys).toContain('gemini-pro-orchestrator-neon');
+    expect(optionKeys).toContain('claude-opus-5-5-high');
+    expect(optionKeys).toContain('claude-sonnet-5-5-high');
+
+    // A custom saved model ID not in the static list should still appear in options
+    mockPlugin.settings.model = 'custom-future-model-high';
+    const customDefs = tab.getSettingDefinitions();
+    const customModelDef = customDefs.find((d: any) => d.control?.key === 'model') as any;
+    expect(customModelDef.control.options['custom-future-model-high']).toBe('custom-future-model-high');
+  });
+
+  it('refreshes model dropdown dynamically from agy models and resets cache when cliPath changes', async () => {
+    jest.spyOn(resolver, 'resolve').mockReturnValue('/bin/agy');
+    const listSpy = jest.spyOn(resolver, 'listModels').mockResolvedValue({
+      success: true,
+      models: [
+        { id: 'gemini-4-neon-high', label: 'Gemini Neon (High)' },
+        { id: 'gemini-5-nova-high', label: 'Gemini Nova (High)' },
+      ],
+    });
+    const updateSpy = jest.spyOn(tab, 'update').mockImplementation(() => {});
+
+    await tab.refreshModels();
+
+    expect(listSpy).toHaveBeenCalledWith('/bin/agy', mockPlugin.settings.proxyUrl);
+    expect(updateSpy).toHaveBeenCalledTimes(1);
+
+    const defs = tab.getSettingDefinitions();
+    const modelDef = defs.find((d: any) => d.control?.key === 'model') as any;
+    expect(modelDef.control.options['gemini-4-neon-high']).toBe('Gemini Neon (high)');
+    expect(modelDef.control.options['gemini-5-nova-high']).toBe('Gemini Nova (High)');
+
+    // Changing cliPath clears the discovered models cache back to fallback list
+    await tab.setControlValue('cliPath', '/other/agy');
+    const resetDefs = tab.getSettingDefinitions();
+    const resetModelDef = resetDefs.find((d: any) => d.control?.key === 'model') as any;
+    expect(Object.keys(resetModelDef.control.options)).toHaveLength(23);
+    expect(resetModelDef.control.options['gemini-5-nova-high']).toBeUndefined();
+
+    updateSpy.mockRestore();
+  });
+
+  it('keeps fallback model list when refreshModels fails or binary is not found', async () => {
+    jest.spyOn(resolver, 'resolve').mockReturnValueOnce(null).mockReturnValueOnce('/bin/agy');
+    jest.spyOn(resolver, 'listModels').mockResolvedValue({
+      success: false,
+      models: [],
+      error: 'CLI error',
+    });
+    const updateSpy = jest.spyOn(tab, 'update').mockImplementation(() => {});
+
+    await tab.refreshModels();
+    await tab.refreshModels();
+
+    expect(updateSpy).not.toHaveBeenCalled();
+    const defs = tab.getSettingDefinitions();
+    const modelDef = defs.find((d: any) => d.control?.key === 'model') as any;
+    expect(Object.keys(modelDef.control.options)).toHaveLength(23);
+
+    updateSpy.mockRestore();
   });
 });
 

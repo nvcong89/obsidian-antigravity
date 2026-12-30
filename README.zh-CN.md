@@ -83,9 +83,9 @@ npm run build
 
 **网络代理地址** —— 请求大模型 API 时使用的 HTTP/HTTPS/SOCKS5 代理地址（例如 `http://127.0.0.1:7897`）。本地回环地址（`127.0.0.1`, `localhost`）会自动豁免，确保 Obsidian 与本地 Hub 守护进程的通信不经过外部代理。
 
-**默认模型** —— 传递给 `agy` 的模型 ID。可运行 `agy models` 查看当前账号可用的 ID。下拉框中提供：`gemini-3.8-flash-high`、`gemini-3.8-flash-medium`、`gemini-3.8-flash-low`、`claude-sonnet-4-6`、`claude-opus-4-6-thinking`、`gpt-oss-120b-medium`。旧版 3.1/3.6/3.7 模型配置会自动平滑迁移至 `gemini-3.8-flash-high`。
+**默认模型** —— 传递给 `agy` 的模型 ID。可运行 `agy models`（或在设置中点击 **刷新模型列表**）实时获取当前账号可用的模型列表。内置默认列表包含 Gemini Neon（`gemini-4-neon-xhigh/high/medium/low`）、Gemini Carbon（`gemini-4-carbon-high/medium/low`）、Gemini Helium（`gemini-helium-xhigh/high/medium/low`）、Gemini Hydrogen（`gemini-4-hydrogen-xhigh/high/medium/low`）、Orchestrator（`gemini-pro-orchestrator-neon`、`gemini-pro-orchestrator`）、Claude Opus 5.5（`claude-opus-5-5-high/medium/low`）以及 Claude Sonnet 5.5（`claude-sonnet-5-5-high/medium/low`）。旧版已下线模型（`gemini-3.1/3.6/3.7/3.8`、`claude-sonnet-4-6`、`claude-opus-4-6-thinking`、`gpt-oss-120b-medium`）会自动平滑迁移至 `gemini-4-neon-high`。
 
-推理强度本身已包含在模型 ID 中。当 `--model` 带有 `-high` / `-medium` / `-low` 后缀时，若同时传入 `--effort`，`agy` 会直接拒绝执行（报「conflicts with --effort」）。因此插件仅通过模型选择来设定强度，不再传递 `--effort`。
+推理强度本身已包含在模型 ID 中。当 `--model` 带有 `-xhigh` / `-high` / `-medium` / `-low` 后缀时，若同时传入 `--effort`，`agy` 会直接拒绝执行（报「conflicts with --effort」）。因此插件仅通过模型选择来设定强度，不再传递 `--effort`。
 
 **默认 Agent** —— 通过 `--agent` 传递的 Agent 人格，默认为 `omarchy-vault`。
 

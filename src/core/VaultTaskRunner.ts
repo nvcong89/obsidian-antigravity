@@ -4,7 +4,7 @@ import { AgyProcess } from './AgyProcess';
 import { ensureDefaultProjectId, ensureProfileInitialized, ensureVaultProject, sanitizeProfile } from './AgyProfile';
 import { VaultContext } from './VaultContext';
 import { t } from '../i18n';
-import { AntigravityPluginSettings, StreamEvent, TaskExecutionOptions } from '../types';
+import { AntigravityPluginSettings, DEFAULT_SETTINGS, StreamEvent, TaskExecutionOptions } from '../types';
 
 export interface TaskProgressEvent {
   type: 'status' | 'tool' | 'text' | 'done' | 'error';
@@ -94,7 +94,7 @@ export class VaultTaskRunner {
 
     const formattedPrompt = this.vaultContext.formatPromptWithContext(options.prompt, options.context);
 
-    const model = options.model || settings.model || 'gemini-3.8-flash-high';
+    const model = options.model || settings.model || DEFAULT_SETTINGS.model;
 
     const profile = sanitizeProfile(settings.hubProfile || 'antigravity-obsidian');
     const projectId = ensureVaultProject(vaultPath);

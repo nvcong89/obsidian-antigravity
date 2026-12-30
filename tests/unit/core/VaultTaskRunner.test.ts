@@ -20,7 +20,7 @@ describe('VaultTaskRunner', () => {
     } as any;
     mockSettings = {
       enableVaultRules: false,
-      model: 'gemini-3.8-flash-high',
+      model: 'gemini-4-neon-high',
       hubProfile: 'antigravity-obsidian',
       customRulesPath: 'AGENTS.md',
       allowUnrestrictedTasks: false,

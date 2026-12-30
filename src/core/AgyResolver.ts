@@ -2,11 +2,42 @@ import { execFile, execSync } from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { AgyProcess } from './AgyProcess';
+import { ModelOption } from '../types';
 
 export interface FsOperations {
   existsSync(p: string): boolean;
   statSync(p: string): { isFile(): boolean };
   accessSync(p: string, mode: number): void;
+}
+
+export type ExecFileRunner = (
+  file: string,
+  args: readonly string[],
+  options: { timeout?: number; env?: NodeJS.ProcessEnv },
+  callback: (error: Error | null, stdout: string, stderr: string) => void,
+) => unknown;
+
+/**
+ * Parses tab-separated `<model-id>\t<Display Name>` lines from `agy models` stdout.
+ */
+export function parseAgyModelsOutput(stdout: string): ModelOption[] {
+  const models: ModelOption[] = [];
+  const seen = new Set<string>();
+
+  for (const rawLine of stdout.split(/\r?\n/)) {
+    const tabIndex = rawLine.indexOf('\t');
+    if (tabIndex <= 0) continue;
+
+    const id = rawLine.slice(0, tabIndex).trim();
+    const label = rawLine.slice(tabIndex + 1).trim();
+    if (!id || /\s/.test(id) || seen.has(id)) continue;
+
+    seen.add(id);
+    models.push({ id, label: label || id });
+  }
+
+  return models;
 }
 
 /** How long a failed lookup is remembered before retrying. */
@@ -16,13 +47,17 @@ export class AgyResolver {
   private cachedPath: string | null = null;
   private notFoundUntil = 0;
   private fsOps: FsOperations;
+  private execFileRunner: ExecFileRunner;
 
-  constructor(fsOps?: FsOperations) {
+  constructor(fsOps?: FsOperations, execFileRunner?: ExecFileRunner) {
     this.fsOps = fsOps || {
       existsSync: (p) => fs.existsSync(p),
       statSync: (p) => fs.statSync(p),
       accessSync: (p, mode) => fs.accessSync(p, mode),
     };
+    this.execFileRunner =
+      execFileRunner ||
+      ((file, args, options, callback) => execFile(file, args, options, callback));
   }
 
   resolve(configuredPath?: string): string | null {
@@ -70,6 +105,7 @@ export class AgyResolver {
     if (isWindows) {
       const localAppData = process.env.LOCALAPPDATA;
       if (localAppData) {
+        candidatePaths.push(path.join(localAppData, 'agy', 'bin', binaryName));
         candidatePaths.push(path.join(localAppData, 'Programs', 'antigravity', binaryName));
       }
     }
@@ -118,6 +154,38 @@ export class AgyResolver {
         resolve({
           success: true,
           version,
+        });
+      });
+    });
+  }
+
+  async listModels(
+    targetPath: string,
+    proxyUrl?: string,
+  ): Promise<{ success: boolean; models: ModelOption[]; error?: string }> {
+    const env = AgyProcess.getEnrichedEnv(AgyProcess.formatProxyEnv(proxyUrl));
+    return new Promise((resolve) => {
+      this.execFileRunner(targetPath, ['models'], { timeout: 10000, env }, (error, stdout, stderr) => {
+        if (error) {
+          resolve({
+            success: false,
+            models: [],
+            error: error.message || stderr.trim() || 'Failed to list models from agy CLI',
+          });
+          return;
+        }
+        const models = parseAgyModelsOutput(stdout);
+        if (models.length === 0) {
+          resolve({
+            success: false,
+            models: [],
+            error: stderr.trim() || 'No models returned by agy models',
+          });
+          return;
+        }
+        resolve({
+          success: true,
+          models,
         });
       });
     });

@@ -112,7 +112,7 @@ describe('AntigravityPlugin lifecycle and settings synchronization', () => {
       simulateRunningHub({ executable: '/bin/agy' });
 
       const stopSpy = jest.spyOn(plugin.hubManager, 'stopHub');
-      plugin.settings.model = 'claude-sonnet-4-6';
+      plugin.settings.model = 'claude-sonnet-5-5-high';
       await plugin.saveSettings();
 
       expect(stopSpy).not.toHaveBeenCalled();

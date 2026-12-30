@@ -20,10 +20,18 @@ export interface AntigravityPluginSettings {
   language: 'auto' | 'en' | 'zh-cn' | 'zh-tw';
 }
 
+export interface ModelOption {
+  id: string;
+  label: string;
+}
+
+const LEGACY_MODEL_PATTERN =
+  /^(?:gemini-3\.[1678](?:-flash|-pro)?(?:-(?:x?high|medium|low))?|claude-(?:sonnet|opus)-4-6(?:-thinking)?|gpt-oss-120b-medium)$/;
+
 export const DEFAULT_SETTINGS: AntigravityPluginSettings = {
   cliPath: '',
   proxyUrl: '',
-  model: 'gemini-3.8-flash-high',
+  model: 'gemini-4-neon-high',
   hubPort: 0,
   autoStartHub: false,
   hubProfile: 'antigravity-obsidian',
@@ -56,7 +64,7 @@ export function validateSettings(raw: unknown): AntigravityPluginSettings {
   if (typeof data.model === 'string' && data.model.trim().length > 0) {
     const trimmedModel = data.model.trim();
     // Migrate legacy/sunsetted models from older Antigravity CLI versions
-    if (/^gemini-(3\.[167])(-flash|-pro)?(-high|-medium|-low)?$/.test(trimmedModel)) {
+    if (LEGACY_MODEL_PATTERN.test(trimmedModel)) {
       result.model = DEFAULT_SETTINGS.model;
     } else {
       result.model = trimmedModel;
