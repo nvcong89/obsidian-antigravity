@@ -20,7 +20,7 @@
     "vault-management",
     "agent"
   ],
-  "author": "Cong (nvcong89)",
+  "author": "Nguyen Van Cong",
   "license": "MIT",
   "repository": "nvcong89/obsidian-antigravity",
   "devDependencies": {

@@ -4,7 +4,7 @@
   "version": "1.1.0",
   "minAppVersion": "1.13.0",
   "description": "Autonomous vault management, knowledge organization, and agentic intelligence powered by Google Antigravity (agy).",
-  "author": "Cong (nvcong89)",
+  "author": "Nguyen Van Cong",
   "authorUrl": "https://github.com/nvcong89",
   "isDesktopOnly": true
 }

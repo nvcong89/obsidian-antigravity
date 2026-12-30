@@ -150,7 +150,7 @@ Additional documentation:
 
 ## Maintainer & Acknowledgments
 
-- Maintained by [Cong (nvcong89)](https://github.com/nvcong89).
+- Maintained by [Nguyen Van Cong](https://github.com/nvcong89).
 - Originally based on [kyc/obsidian-antigravity](https://github.com/kyc/obsidian-antigravity) (MIT License), with prior contributions from [kyc](https://github.com/kyc), [Mason Blaschak](https://github.com/profblackjack) ([@profblackjack](https://github.com/profblackjack)), and [Sunny Lin](https://github.com/SunnyYYLin) ([@SunnyYYLin](https://github.com/SunnyYYLin)).
 
 ---

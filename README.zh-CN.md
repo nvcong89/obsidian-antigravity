@@ -150,7 +150,7 @@ npm run typecheck && npm test && npm run build && npm run lint
 
 ## 维护者与致谢
 
-- 当前由 [Cong (nvcong89)](https://github.com/nvcong89) 独立维护。
+- 当前由 [Nguyen Van Cong](https://github.com/nvcong89) 独立维护。
 - 项目最初基于 [kyc/obsidian-antigravity](https://github.com/kyc/obsidian-antigravity)（MIT 许可证）演进而来，感谢原作者 [kyc](https://github.com/kyc) 以及早期贡献者 [Mason Blaschak](https://github.com/profblackjack)（[@profblackjack](https://github.com/profblackjack)）与 [Sunny Lin](https://github.com/SunnyYYLin)（[@SunnyYYLin](https://github.com/SunnyYYLin)）。
 
 ---
